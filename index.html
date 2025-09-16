@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Soal Teorema Pythagoras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            transition: background-color 0.3s, transform 0.2s;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            background-color: #f3f4f6;
+            border-color: #4f46e5;
+        }
+        .option-btn.selected {
+            background-color: #e0e7ff;
+            border-color: #4f46e5;
+            font-weight: 600;
+        }
+        .option-btn.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+        }
+        .option-btn.incorrect {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div id="container" class="max-w-2xl w-full">
+        <!-- Bagian Input Data Siswa -->
+        <div id="student-data-card" class="card">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Latihan Soal Pythagoras</h1>
+                <p class="text-gray-600">Untuk Siswa Kelas 8</p>
+                <div class="my-6">
+                    <svg class="w-40 h-auto mx-auto" viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 100 L120 100 L20 20 Z" stroke="#4f46e5" stroke-width="2"/>
+                        <rect x="20" y="80" width="20" height="20" stroke="#4f46e5" stroke-width="2" fill="none"/>
+                        <text x="65" y="115" font-family="Inter" font-size="12" fill="#333">b</text>
+                        <text x="5" y="65" font-family="Inter" font-size="12" fill="#333">a</text>
+                        <text x="75" y="55" font-family="Inter" font-size="12" fill="#333">c</text>
+                        <text x="30" y="15" font-family="Inter" font-weight="bold" font-size="12" fill="#4f46e5">a² + b² = c²</text>
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-8">
+                <div class="mb-4">
+                    <label for="studentName" class="block text-sm font-medium text-gray-700 mb-1">Nama Siswa</label>
+                    <input type="text" id="studentName" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Masukkan nama lengkap Anda">
+                </div>
+                <div class="mb-6">
+                    <label for="studentClass" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                    <input type="text" id="studentClass" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Contoh: 8A">
+                </div>
+                <button id="start-quiz-btn" class="btn btn-primary w-full">Mulai Latihan</button>
+                <p id="error-message" class="text-red-500 text-sm mt-2 text-center"></p>
+            </div>
+        </div>
+
+        <!-- Bagian Kuis -->
+        <div id="quiz-card" class="card hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Soal <span id="question-number"></span> dari 10</h2>
+                <div id="timer" class="text-lg font-semibold text-indigo-600">00:00</div>
+            </div>
+            <div class="text-center mb-6">
+                <p class="text-lg text-gray-700 mb-4" id="question-text"></p>
+                <canvas id="triangle-canvas" width="250" height="220" class="mx-auto bg-gray-50 rounded-lg"></canvas>
+            </div>
+            <div id="options-container">
+                <!-- Pilihan jawaban akan dimasukkan di sini oleh JavaScript -->
+            </div>
+            <button id="next-question-btn" class="btn btn-primary w-full mt-6">Selanjutnya</button>
+        </div>
+
+        <!-- Bagian Hasil -->
+        <div id="result-card" class="card hidden text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Latihan Selesai!</h1>
+            <p class="text-gray-600 mb-4">Berikut adalah hasil latihanmu, <span id="result-name" class="font-bold"></span>.</p>
+            
+            <div class="bg-indigo-50 rounded-lg p-6 my-6">
+                <p class="text-lg text-indigo-800">Skor Akhir</p>
+                <p id="final-score" class="text-6xl font-bold text-indigo-600 my-2">100</p>
+                <p id="score-feedback" class="text-indigo-700 font-medium"></p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+                <div class="bg-gray-100 p-4 rounded-lg">
+                    <p class="font-semibold text-gray-700">Kelas</p>
+                    <p id="result-class" class="text-gray-900"></p>
+                </div>
+                <div class="bg-green-100 p-4 rounded-lg">
+                    <p class="font-semibold text-green-800">Jawaban Benar</p>
+                    <p id="correct-answers" class="text-green-900 text-2xl font-bold"></p>
+                </div>
+                 <div class="bg-red-100 p-4 rounded-lg">
+                    <p class="font-semibold text-red-800">Jawaban Salah</p>
+                    <p id="incorrect-answers" class="text-red-900 text-2xl font-bold"></p>
+                </div>
+            </div>
+             <div class="mt-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Ulasan Jawaban</h3>
+                <div id="review-container" class="text-left space-y-3"></div>
+            </div>
+            <div class="mt-8 flex flex-col sm:flex-row gap-4">
+                <button id="retry-quiz-btn" class="btn btn-primary w-full">Coba Lagi</button>
+                <button id="send-email-btn" class="btn w-full bg-gray-700 text-white hover:bg-gray-800">Kirim Hasil ke Email</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Elemen DOM
+    const studentDataCard = document.getElementById('student-data-card');
+    const quizCard = document.getElementById('quiz-card');
+    const resultCard = document.getElementById('result-card');
+    const startQuizBtn = document.getElementById('start-quiz-btn');
+    const nextQuestionBtn = document.getElementById('next-question-btn');
+    const retryQuizBtn = document.getElementById('retry-quiz-btn');
+    const sendEmailBtn = document.getElementById('send-email-btn');
+    const errorMessage = document.getElementById('error-message');
+    const canvas = document.getElementById('triangle-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Variabel state kuis
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let questions = [];
+    let userAnswers = [];
+    let timerInterval;
+
+    // Kumpulan tripel Pythagoras dasar
+    const pythagoreanTriples = [
+        [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25],
+        [9, 40, 41], [11, 60, 61], [12, 35, 37], [20, 21, 29]
+    ];
+    
+    // Fungsi untuk menggambar segitiga
+    function drawTriangle(a, b, c, unknownSide) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Atur skala agar pas di canvas
+        const maxSide = Math.max(a, b);
+        const scale = 150 / maxSide;
+        const scaledA = a * scale;
+        const scaledB = b * scale;
+        
+        const startX = 50;
+        const startY = 190;
+
+        // Gambar segitiga siku-siku
+        ctx.beginPath();
+        ctx.moveTo(startX, startY); // Titik sudut siku-siku
+        ctx.lineTo(startX + scaledB, startY); // Sisi alas (b)
+        ctx.lineTo(startX, startY - scaledA); // Sisi tegak (a)
+        ctx.closePath();
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Gambar simbol siku-siku
+        ctx.strokeRect(startX, startY - 20, 20, 20);
+        
+        // Label sisi
+        ctx.fillStyle = '#333';
+        ctx.font = '16px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(unknownSide === 'a' ? 'a = ?' : `a = ${a}`, startX - 25, startY - scaledA / 2);
+        ctx.fillText(unknownSide === 'b' ? 'b = ?' : `b = ${b}`, startX + scaledB / 2, startY + 20);
+        ctx.save();
+        ctx.translate(startX + scaledB/2, startY - scaledA/2);
+        ctx.rotate(Math.atan(-a/b));
+        ctx.fillText(unknownSide === 'c' ? 'c = ?' : `c = ${c}`, 0, -10);
+        ctx.restore();
+    }
+
+    // Fungsi untuk menghasilkan soal secara acak
+    function generateQuestions() {
+        let generatedQuestions = [];
+        for (let i = 0; i < 10; i++) {
+            const tripleIndex = Math.floor(Math.random() * pythagoreanTriples.length);
+            const multiplier = Math.floor(Math.random() * 5) + 1; // Pengali 1-5
+            const baseTriple = pythagoreanTriples[tripleIndex];
+            const a = baseTriple[0] * multiplier;
+            const b = baseTriple[1] * multiplier;
+            const c = baseTriple[2] * multiplier;
+            
+            const questionType = Math.floor(Math.random() * 3); // 0: cari c, 1: cari a, 2: cari b
+            let questionText, correctAnswer, sides;
+
+            const options = new Set();
+            
+            if (questionType === 0) {
+                questionText = `Sebuah segitiga siku-siku memiliki sisi tegak (a) = ${a} dan sisi alas (b) = ${b}. Berapakah panjang sisi miringnya (c)?`;
+                correctAnswer = c;
+                sides = { a, b, c, unknown: 'c' };
+                options.add(c);
+                options.add(Math.abs(a - b));
+                options.add(a + b);
+                options.add(Math.round(Math.sqrt(a*a + b*b + Math.random()*100 - 50)));
+
+            } else if (questionType === 1) {
+                questionText = `Sebuah segitiga siku-siku memiliki sisi miring (c) = ${c} dan sisi alas (b) = ${b}. Berapakah panjang sisi tegaknya (a)?`;
+                correctAnswer = a;
+                sides = { a, b, c, unknown: 'a' };
+                options.add(a);
+                options.add(c-b);
+                options.add(Math.round(Math.sqrt(c*c + b*b)));
+                options.add(Math.round(Math.sqrt(c*c - b*b + Math.random()*50-25)));
+
+            } else { // questionType === 2
+                questionText = `Sebuah segitiga siku-siku memiliki sisi miring (c) = ${c} dan sisi tegak (a) = ${a}. Berapakah panjang sisi alasnya (b)?`;
+                correctAnswer = b;
+                sides = { a, b, c, unknown: 'b' };
+                options.add(b);
+                options.add(c-a);
+                options.add(Math.round(Math.sqrt(c*c + a*a)));
+                options.add(Math.round(Math.sqrt(c*c - a*a + Math.random()*50-25)));
+            }
+
+            while(options.size < 4){
+                const randomOption = correctAnswer + Math.floor(Math.random() * 20) - 10;
+                if (randomOption > 0) {
+                    options.add(randomOption);
+                }
+            }
+            
+            generatedQuestions.push({
+                text: questionText,
+                options: Array.from(options).sort(() => Math.random() - 0.5),
+                answer: correctAnswer,
+                sides: sides
+            });
+        }
+        return generatedQuestions;
+    }
+
+    function displayQuestion() {
+        const question = questions[currentQuestionIndex];
+        document.getElementById('question-number').textContent = currentQuestionIndex + 1;
+        document.getElementById('question-text').textContent = question.text;
+        
+        drawTriangle(question.sides.a, question.sides.b, question.sides.c, question.sides.unknown);
+
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        question.options.forEach(option => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.textContent = option;
+            button.onclick = () => selectOption(button, option);
+            optionsContainer.appendChild(button);
+        });
+        
+        nextQuestionBtn.disabled = true;
+        nextQuestionBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+    
+    let selectedOptionValue = null;
+
+    function selectOption(button, option) {
+        // Hapus seleksi dari tombol lain
+        document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+        // Tambahkan seleksi ke tombol yang diklik
+        button.classList.add('selected');
+        selectedOptionValue = option;
+        
+        nextQuestionBtn.disabled = false;
+        nextQuestionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    function startTimer() {
+        let seconds = 0;
+        timerInterval = setInterval(() => {
+            seconds++;
+            const minutes = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const remainingSeconds = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('timer').textContent = `${minutes}:${remainingSeconds}`;
+        }, 1000);
+    }
+
+    // Event listener untuk tombol Mulai
+    startQuizBtn.addEventListener('click', () => {
+        const studentName = document.getElementById('studentName').value.trim();
+        const studentClass = document.getElementById('studentClass').value.trim();
+
+        if (studentName === '' || studentClass === '') {
+            errorMessage.textContent = 'Nama dan Kelas wajib diisi!';
+            return;
+        }
+        
+        errorMessage.textContent = '';
+        studentDataCard.classList.add('hidden');
+        quizCard.classList.remove('hidden');
+
+        questions = generateQuestions();
+        currentQuestionIndex = 0;
+        score = 0;
+        userAnswers = [];
+        displayQuestion();
+        startTimer();
+    });
+    
+    // Event listener untuk tombol Selanjutnya
+    nextQuestionBtn.addEventListener('click', () => {
+        if(selectedOptionValue === null) return;
+        
+        const question = questions[currentQuestionIndex];
+        const isCorrect = selectedOptionValue === question.answer;
+
+        userAnswers.push({
+            question: question.text,
+            selected: selectedOptionValue,
+            correct: question.answer,
+            isCorrect: isCorrect
+        });
+
+        if (isCorrect) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+            displayQuestion();
+            selectedOptionValue = null;
+        } else {
+            showResults();
+        }
+    });
+    
+    function showResults() {
+        clearInterval(timerInterval);
+        quizCard.classList.add('hidden');
+        resultCard.classList.remove('hidden');
+
+        const studentName = document.getElementById('studentName').value;
+        const studentClass = document.getElementById('studentClass').value;
+        
+        const finalScoreValue = Math.round((score / questions.length) * 100);
+        
+        document.getElementById('result-name').textContent = studentName;
+        document.getElementById('result-class').textContent = studentClass;
+        document.getElementById('final-score').textContent = finalScoreValue;
+        document.getElementById('correct-answers').textContent = `${score} / ${questions.length}`;
+        document.getElementById('incorrect-answers').textContent = `${questions.length - score} / ${questions.length}`;
+        
+        let feedback = '';
+        if(finalScoreValue == 100) feedback = "Sempurna! Kamu menguasai Teorema Pythagoras!";
+        else if (finalScoreValue >= 80) feedback = "Kerja bagus! Pemahamanmu sudah sangat baik.";
+        else if (finalScoreValue >= 60) feedback = "Cukup bagus, tapi ayo berlatih lagi agar lebih paham.";
+        else feedback = "Jangan menyerah! Coba lagi dan pelajari kesalahannya.";
+        document.getElementById('score-feedback').textContent = feedback;
+        
+        // Tampilkan ulasan jawaban
+        const reviewContainer = document.getElementById('review-container');
+        reviewContainer.innerHTML = '';
+        userAnswers.forEach((answer, index) => {
+            const reviewItem = document.createElement('div');
+            reviewItem.className = `p-3 rounded-lg ${answer.isCorrect ? 'bg-green-50' : 'bg-red-50'}`;
+            reviewItem.innerHTML = `
+                <p class="font-semibold text-gray-800">Soal ${index + 1}:</p>
+                <p class="text-sm text-gray-600">${answer.question}</p>
+                <p class="text-sm mt-1">Jawabanmu: <span class="font-bold ${answer.isCorrect ? 'text-green-700' : 'text-red-700'}">${answer.selected}</span>
+                   ${!answer.isCorrect ? `<span class="text-green-700 font-bold ml-2">(Jawaban Benar: ${answer.correct})</span>` : '✔️'}
+                </p>
+            `;
+            reviewContainer.appendChild(reviewItem);
+        });
+    }
+
+    // Event listener untuk tombol Coba Lagi
+    retryQuizBtn.addEventListener('click', () => {
+        resultCard.classList.add('hidden');
+        studentDataCard.classList.remove('hidden');
+    });
+
+    // Event listener untuk tombol Kirim Email
+    sendEmailBtn.addEventListener('click', () => {
+        const studentName = document.getElementById('studentName').value;
+        const studentClass = document.getElementById('studentClass').value;
+        const finalScore = document.getElementById('final-score').textContent;
+        const correctCount = document.getElementById('correct-answers').textContent;
+        const incorrectCount = document.getElementById('incorrect-answers').textContent;
+
+        let reviewText = "Ulasan Jawaban:\n\n";
+        userAnswers.forEach((answer, index) => {
+            reviewText += `Soal ${index + 1}: ${answer.question}\n`;
+            reviewText += `Jawabanmu: ${answer.selected} ${answer.isCorrect ? '(Benar)' : `(Salah, Jawaban Benar: ${answer.correct})`}\n\n`;
+        });
+
+        const emailBody = `
+Halo Admin,
+
+Berikut adalah hasil pengerjaan Latihan Soal Teorema Pythagoras:
+
+Nama Siswa: ${studentName}
+Kelas: ${studentClass}
+
+---------------------------------
+HASIL LATIHAN
+---------------------------------
+Skor Akhir: ${finalScore}
+Jawaban Benar: ${correctCount}
+Jawaban Salah: ${incorrectCount}
+---------------------------------
+
+${reviewText}
+
+Terima kasih.
+        `;
+
+        const subject = `Hasil Latihan Pythagoras - ${studentName}`;
+        const mailtoLink = `mailto:admin.smp.belajar.id?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody.trim())}`;
+
+        window.location.href = mailtoLink;
+    });
+
+</script>
+</body>
+</html>
+
